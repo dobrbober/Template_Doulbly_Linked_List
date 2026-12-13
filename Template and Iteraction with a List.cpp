@@ -45,9 +45,9 @@ inline void Output(List<T>* list);
 template <typename T>
 int sizeList(List<T>* list);
 template <typename T>
-inline void FindEl(const T& DesiredEl, List<T>* list);
+inline void FindElement(const T& DesiredEl, List<T>* list);
 template<typename T>
-List<T>* FindEl(const int& iFindPtrElement, List<T>* list);
+void* FindPtrElement(const int& iFindPtrElement, List<T>* list);
 template <typename T>
 inline void MinEl(List<T>* list);
 template <typename T>
@@ -55,7 +55,7 @@ inline void MaxEl(List<T>* list);
 template <typename T>
 inline void SortList(List<T>* list);
 
-//Функция 
+//Функция для взаимодействия со списком
 template <typename T>
 void ControlList(List<T>* list);
 
@@ -111,7 +111,7 @@ inline void CreateList(List<T>*& list) //Создание списка
 {
     list = new List<T>;
     list->Data = new T;
-    cout << "Введите элемент (любое число) начала списка: ";
+    cout << "Введите элемент начала списка: ";
     cin >> *(list->Data);
     system("cls");
 };
@@ -145,7 +145,7 @@ inline void Output(List<T>* list) //Вывод списка
 }
 
 template<typename T>
-inline void Push_back(const T& input, List<T>* list) //Добавление элемента в конец
+inline void Push_back(const T& input, List<T>* list) //Добавление элемента в конец списка
 {
     while (list->Next != nullptr) list = list->Next;
     list->Next = new List<T>;
@@ -155,7 +155,7 @@ inline void Push_back(const T& input, List<T>* list) //Добавление элемента в кон
 };
 
 template<typename T>
-inline void Push_front(const T& input, List<T>* list) //Добаление элемента в начало
+inline void Push_front(const T& input, List<T>* list) //Добаление элемента в начало списка
 {
     while (list->Before != nullptr) list = list->Before;
     list->Before = new List<T>;
@@ -183,7 +183,7 @@ inline void Pop_front(List<T>* list) //Удаление первого элемента в списке
 };
 
 template<typename T>
-inline void emplace(const T& input, List<T>* After) //Вставка элемента после конкретного элемента
+inline void emplace(const T& input, List<T>* After) //Вставка элемента после конкретного элемента в списке
 {
     After->Next = new List<T>;
     After->Next->Before = After;
@@ -195,7 +195,7 @@ inline void emplace(const T& input, List<T>* After) //Вставка элемента после кон
 };
 
 template<typename T>
-inline void swap(const int& posFirst, const int& posSec, List<T>* list) //Замена данных переменных друг на друга
+inline void swap(const int& posFirst, const int& posSec, List<T>* list)//Замена данных элементов списка друг на друга при помощи конкретных позиций
 {
     while (list->Before != nullptr) list = list->Before;
 
@@ -212,7 +212,7 @@ inline void swap(const int& posFirst, const int& posSec, List<T>* list) //Замена
 };
 
 template<typename T>
-void swap(List<T>* ptrFirst, List<T>* ptrSec)
+void swap(List<T>* ptrFirst, List<T>* ptrSec)//Замена переменных друг на друга при помощи указателей на элементы списка
 {
     T tTemplate = *(ptrFirst->Data);
 
@@ -221,7 +221,7 @@ void swap(List<T>* ptrFirst, List<T>* ptrSec)
 };
 
 template<typename T>
-inline void fill(const T& input, List<T>* list) //Заполнение всего списка одним значением
+inline void fill(const T& input, List<T>* list)//Заполнение всего списка одним значением
 {
     while (list->Before != nullptr) list = list->Before;
     while (list->Next != nullptr)
@@ -233,7 +233,7 @@ inline void fill(const T& input, List<T>* list) //Заполнение всего списка одним 
 };
 
 template<typename T>
-inline void clear(List<T>* list) //Очистка списка
+inline void clear(List<T>* list)//Очистка списка
 {
     while (list->Next != nullptr) list = list->Next;
     while (list->Before != nullptr)
@@ -245,7 +245,7 @@ inline void clear(List<T>* list) //Очистка списка
 };
 
 template<typename T>
-inline int sizeList(List<T>* list) //Возвращение количества элиментов
+inline int sizeList(List<T>* list)//Возвращение количества элиментов в списке
 {
     int iSize = 1;
 
@@ -260,7 +260,7 @@ inline int sizeList(List<T>* list) //Возвращение количества элиментов
 };
 
 template<typename T>
-inline void FindEl(const T& DesiredEl, List<T>* list)//Поиск элемента по значению
+inline void FindElement(const T& DesiredEl, List<T>* list)//Поиск элемента по значению
 {
     int iQuantity = 0;
     while (list->Before != nullptr) list = list->Before;
@@ -278,7 +278,7 @@ inline void FindEl(const T& DesiredEl, List<T>* list)//Поиск элемента по значени
 ;
 
 template<typename T>
-List<T>* FindEl(const int& iFindPtrElement, List<T>* list)//Поиск элемента по 
+void* FindPtrElement(const int& iFindPtrElement, List<T>* list)//Поиск элемента по 
 {
     while (list->Before != nullptr) list = list->Before;
     
@@ -396,25 +396,26 @@ void ControlList(List<T>* list)
             cout << "Введите новый элемент, который хотите вставить: " << endl;
             cin >> tInput;
 
-            unsigned int iElementAfter = -1;
+            int iElementAfter = -1;
             cout << "Введите номер элемента, после которого хотите вставить элимент: " << endl;
             cin >> iElementAfter;
             
-            while ()
+            while (true)
             {
-                if (iFindPtrElement > sizeList(list))
+                if (iElementAfter > sizeList(list))
                 {
                     cout << "Неверный номер элемента!\n Введите номер элемента, после которого хотите вставить новый элемент: " << endl;
                     cin >> iElementAfter;
+                    system("cls");
                 }
                 else
                 {
                     break;
                 }
             }
-            
 
-            List<T>* ptrElementAfter = FindEl(iElementAfter, list);
+            List<T>* ptrElementAfter = list;
+            FindPtrElement(iElementAfter, ptrElementAfter);
 
             emplace(tInput, ptrElementAfter);
             break;
@@ -456,7 +457,7 @@ void ControlList(List<T>* list)
         {
             T tInput;
             cin >> tInput;
-            FindEl(tInput, list);
+            FindElement(tInput, list);
             break;
         }
         case  11:
