@@ -1,4 +1,5 @@
 #include <iostream>
+#include <conio.h>
 
 using namespace std;
 
@@ -17,9 +18,9 @@ inline void Push_back(const T& input, List<T>* List);
 template <typename T>
 inline void Push_front(const T& input, List<T>* list);
 template <typename T>
-inline void Pop_back(List<T>* list);
+inline void Pop_back(List<T>*& list);
 template <typename T>
-inline void Pop_front(List<T>* list);
+inline void Pop_front(List<T>*& list);
 
 //Системные функции прописаные вручную
 template <typename T>
@@ -31,7 +32,7 @@ inline void swap(List<T>* ptrFirst, List<T>* ptrSec);
 template <typename T>
 inline void fill(const T& input, List<T>* list);
 template <typename T>
-inline void clear(List<T>* list);
+inline void clear(List<T>*& list);
 
 //Функции не требующие выбора
 template <typename T>
@@ -47,7 +48,7 @@ int sizeList(List<T>* list);
 template <typename T>
 inline void FindElement(const T& DesiredEl, List<T>* list);
 template<typename T>
-void* FindPtrElement(const int& iFindPtrElement, List<T>* list);
+void* FindPtrElement(const int& iFindPtrElement, List<T>*& list);
 template <typename T>
 inline void MinEl(List<T>* list);
 template <typename T>
@@ -59,22 +60,25 @@ inline void SortList(List<T>* list);
 template <typename T>
 void ControlList(List<T>* list);
 
-void main()
+//Проверка правильности ввода позиции элемента
+template <typename T>
+void CheckInputPosition (int& iInputPosition, List<T>* list);
+
+int main()
 {
     setlocale(LC_ALL, "RUS");
     
-    bool bFlag = true;
-    while (bFlag)
+    while (true)
     {
-        char cChoice;
-        cout << "" << endl;
-        cin >> cChoice;
         system("cls");
 
-        switch (cChoice)
+        cout << "Выберите тип списка, который хотите создать:\n i.Список целых чисел\n d.Список дробных чисеk с повышенной точностью\n f.Список дробных чисел\n c.Список из отдельных символов\n s.Список для текстовых значений\n e.Выход из программы" << endl;   
+
+        switch (_getch())
         {
             case 'i':
             {
+                system("cls");
                 List<int>* list = nullptr;
                 CreateList(list);
                 ControlList(list);
@@ -83,6 +87,7 @@ void main()
             }
             case 'd':
             {
+                system("cls");
                 List<double>* list = nullptr;
                 CreateList(list);
                 ControlList(list);
@@ -91,15 +96,36 @@ void main()
             }
             case 'f':
             {
+                system("cls");
                 List<float>* list = nullptr;
                 CreateList(list);
                 ControlList(list);
                 DeleteList(list);
                 break;
             }
+            case 'c':
+            {
+                system("cls");
+                List<char>* list = nullptr;
+                CreateList(list);
+                ControlList(list);
+                DeleteList(list);
+                break;
+            }
+            case 's':
+            {
+                system("cls");
+                List<string>* list = nullptr;
+                CreateList(list);
+                ControlList(list);
+                DeleteList(list);
+                break;
+            }
+            case 'e': return 0;
             default:
             {
-                cout << "Неверный символ! Выберите снова." << endl;
+                cout << "Неверный символ! Выберите снова. Проверьте раскладку клавиатуры, должна быть английская раскладка!" << endl;
+                system("pause");
                 break;
             }
         }
@@ -135,6 +161,8 @@ inline void DeleteList(List<T>*& list) //Удаление списка
 template<typename T>
 inline void Output(List<T>* list) //Вывод списка
 {
+    cout << "В списке сейчас:\n";
+
     while (list->Before != nullptr) list = list->Before;
     while (list->Next != nullptr)
     {
@@ -165,7 +193,7 @@ inline void Push_front(const T& input, List<T>* list) //Добаление элемента в нач
 };
 
 template<typename T>
-inline void Pop_back(List<T>* list) //Удаление последнего элемента в списке
+inline void Pop_back(List<T>*& list) //Удаление последнего элемента в списке
 {
     while (list->Next != nullptr) list = list->Next;
     list = list->Before;
@@ -174,7 +202,7 @@ inline void Pop_back(List<T>* list) //Удаление последнего элемента в списке
 };
 
 template<typename T>
-inline void Pop_front(List<T>* list) //Удаление первого элемента в списке
+inline void Pop_front(List<T>*& list) //Удаление первого элемента в списке
 {
     while (list->Before != nullptr) list = list->Before;
     list = list->Next;
@@ -185,14 +213,25 @@ inline void Pop_front(List<T>* list) //Удаление первого элемента в списке
 template<typename T>
 inline void emplace(const T& input, List<T>* After) //Вставка элемента после конкретного элемента в списке
 {
+    if (After == nullptr) return;
+    if (After->Next == nullptr)
+    {
+        Push_back(input, After);
+        return;
+    }
+
+    List<T>* ptrTemplateList = After->Next;
+
     After->Next = new List<T>;
     After->Next->Before = After;
     After->Next->Data = new T;
     *(After->Next->Data) = input;
 
     After = After->Next;
-    if (After->Next != nullptr) After->Next->Before = After;
-};
+
+    After->Next = ptrTemplateList;
+    After->Next->Before = After;
+}
 
 template<typename T>
 inline void swap(const int& posFirst, const int& posSec, List<T>* list)//Замена данных элементов списка друг на друга при помощи конкретных позиций
@@ -233,15 +272,10 @@ inline void fill(const T& input, List<T>* list)//Заполнение всего списка одним з
 };
 
 template<typename T>
-inline void clear(List<T>* list)//Очистка списка
+inline void clear(List<T>*& list)//Очистка списка
 {
-    while (list->Next != nullptr) list = list->Next;
-    while (list->Before != nullptr)
-    {
-        list = list->Before;
-        *(list->Next->Data) = NULL;
-    }
-    *(list->Data) = NULL;
+    DeleteList(list);
+    CreateList(list);
 };
 
 template<typename T>
@@ -278,13 +312,13 @@ inline void FindElement(const T& DesiredEl, List<T>* list)//Поиск элемента по зн
 ;
 
 template<typename T>
-void* FindPtrElement(const int& iFindPtrElement, List<T>* list)//Поиск элемента по 
+void* FindPtrElement(const int& iFindPtrElement, List<T>*& list)//Поиск элемента по 
 {
     while (list->Before != nullptr) list = list->Before;
     
     List<T>* ptrDesiredElement = list;
 
-    for (int i = 0; i < iFindPtrElement - 1; i++) ptrDesiredElement = ptrDesiredElement->Next;
+    for (int i = 0; i < iFindPtrElement-1; i++) ptrDesiredElement = ptrDesiredElement->Next;
 
     return ptrDesiredElement;
 }
@@ -369,6 +403,7 @@ void ControlList(List<T>* list)
         case 1:
         {
             T tInput;
+            cout << "Введите элемент для добавления в конец списка: ";
             cin >> tInput;
             Push_back(tInput, list);
             break;
@@ -376,6 +411,7 @@ void ControlList(List<T>* list)
         case 2:
         {
             T tInput;
+            cout << "Введите элемент для добавления в начало списка: ";
             cin >> tInput;
             Push_front(tInput, list);
             break;
@@ -393,26 +429,15 @@ void ControlList(List<T>* list)
         case  5:
         {
             T tInput;
+            int iElementAfter;
+            
             cout << "Введите новый элемент, который хотите вставить: " << endl;
             cin >> tInput;
 
-            int iElementAfter = -1;
             cout << "Введите номер элемента, после которого хотите вставить элимент: " << endl;
             cin >> iElementAfter;
             
-            while (true)
-            {
-                if (iElementAfter > sizeList(list))
-                {
-                    cout << "Неверный номер элемента!\n Введите номер элемента, после которого хотите вставить новый элемент: " << endl;
-                    cin >> iElementAfter;
-                    system("cls");
-                }
-                else
-                {
-                    break;
-                }
-            }
+            CheckInputPosition(iElementAfter, list);
 
             List<T>* ptrElementAfter = list;
             FindPtrElement(iElementAfter, ptrElementAfter);
@@ -429,6 +454,9 @@ void ControlList(List<T>* list)
 
             cin >> iInput1;
             cin >> iInput2;
+
+            CheckInputPosition(iInput1, list);
+            CheckInputPosition(iInput2, list);
 
             swap(iInput1, iInput2, list);
             break;
@@ -450,7 +478,7 @@ void ControlList(List<T>* list)
         }
         case  9:
         {
-            cout << "Количество элементов в списке" << sizeList(list) << endl;
+            cout << "Количество элементов в списке: " << sizeList(list) << endl;
             break;
         }
         case  10:
@@ -486,6 +514,23 @@ void ControlList(List<T>* list)
         Output(list);
         system("pause");
         system("cls");
+    }
+}
+template<typename T>
+void CheckInputPosition( int& iInputPosition, List<T>* list)
+{
+    while (true)
+    {
+        if (iInputPosition > sizeList(list) || iInputPosition < 0)
+        {
+            cout << "Неверный номер элемента!\n Введите номер элемента, после которого хотите вставить новый элемент: " << endl;
+            cin >> iInputPosition;
+            system("cls");
+        }
+        else
+        {
+            break;
+        }
     }
 }
 ;
