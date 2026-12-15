@@ -48,7 +48,7 @@ int sizeList(List<T>* list);
 template <typename T>
 inline void FindElement(const T& DesiredEl, List<T>* list);
 template<typename T>
-void* FindPtrElement(const int& iFindPtrElement, List<T>*& list);
+List<T>* FindPtrElement(const int& iFindPtrElement, List<T>* list);
 template <typename T>
 inline void MinEl(List<T>* list);
 template <typename T>
@@ -312,15 +312,22 @@ inline void FindElement(const T& DesiredEl, List<T>* list)//Поиск элемента по зн
 ;
 
 template<typename T>
-void* FindPtrElement(const int& iFindPtrElement, List<T>*& list)//Поиск элемента по 
+List<T>* FindPtrElement(const int& iFindPtrElement, List<T>* list)//Поиск элемента по 
 {
     while (list->Before != nullptr) list = list->Before;
     
     List<T>* ptrDesiredElement = list;
-
-    for (int i = 0; i < iFindPtrElement-1; i++) ptrDesiredElement = ptrDesiredElement->Next;
-
-    return ptrDesiredElement;
+    
+    if(sizeList(list) == iFindPtrElement)
+    {
+       while (ptrDesiredElement->Next != nullptr) ptrDesiredElement = ptrDesiredElement->Next;
+       return ptrDesiredElement;
+    }
+    else
+    {
+        for (int i = 0; i < iFindPtrElement - 1; i++) ptrDesiredElement = ptrDesiredElement->Next;
+        return ptrDesiredElement;
+    }
 }
 ;
 
@@ -335,7 +342,7 @@ inline void MinEl(List<T>* list) //Поиск минимального элемента
         list = list->Next;
         if (tMinEl > *(list->Data)) tMinEl = *(list->Data);
     }
-    cout << tMinEl << endl;
+    cout << "Минимальный элемент списка: " << tMinEl << endl;
 };
 
 template<typename T>
@@ -352,7 +359,7 @@ inline void MaxEl(List<T>* list) //Поиск максимального элемента
             tMaxEl = *(list->Data);
         }
     }
-    cout << tMaxEl << endl;
+    cout << "Максимальный элемент списка: " <<tMaxEl << endl;
 };
 
 template<typename T>
@@ -439,8 +446,7 @@ void ControlList(List<T>* list)
             
             CheckInputPosition(iElementAfter, list);
 
-            List<T>* ptrElementAfter = list;
-            FindPtrElement(iElementAfter, ptrElementAfter);
+            List<T>* ptrElementAfter = FindPtrElement(iElementAfter, list);
 
             emplace(tInput, ptrElementAfter);
             break;
